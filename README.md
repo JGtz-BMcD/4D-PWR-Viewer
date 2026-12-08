@@ -4,7 +4,7 @@ A 3D / 4D project viewer for power-plant design and construction teams, delivere
 
 There is no server, no install and no account. Open the file in Edge or Chrome. Work is stored in the browser on that PC; files move between people as exported bundles, viewer copies, or a shared model file in a SharePoint library.
 
-**Current release: v39.** The file is [`PWR_4D_Viewer_v39.html`](PWR_4D_Viewer_v39.html). Older versions stay in the repository (`PWR_4D_Viewer_v30.html`, ...). See the [Releases](../../releases) page for what changed.
+**Current release: v40.** The file is [`PWR_4D_Viewer_v40.html`](PWR_4D_Viewer_v40.html). Older versions stay in the repository (`PWR_4D_Viewer_v30.html`, ...). See the [Releases](../../releases) page for what changed.
 
 ## How it is used
 
@@ -53,7 +53,7 @@ There is no server, no install and no account. Open the file in Edge or Chrome. 
 
 ## Getting started
 
-1. Download `PWR_4D_Viewer_v39.html` and open it in Edge or Chrome.
+1. Download `PWR_4D_Viewer_v40.html` and open it in Edge or Chrome.
 2. Choose **New project** and give it a GA drawing (PDF or image) and, if you have one, a schedule.
 3. Save the file the wizard builds. That is your project file.
 4. For others to see it, **Export viewer copy**. To work with other leads, **Data > Shared model**.
