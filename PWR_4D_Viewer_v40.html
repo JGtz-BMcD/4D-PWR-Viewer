@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NPPD Princeton Road Station — 3D Structural Viewer</title>
+<title>3D Site Viewer</title>
 <style>:root{--bg:#0d1117;--panel:#141b24;--panel2:#1b2430;--line:#28323f;
  --txt:#e8eef6;--mut:#8b9bb0;--acc:#38d6ff;--warn:#fde047;--ok:#22c55e;
  --blank:#e879f9;--steel:#f97316;--poly:#34d399;--constr:#38bdf8;--ai:#c084fc}
@@ -206,7 +206,9 @@ body.fxopen #riskBar{top:56px}
 #fxDeck .fxsub.off{opacity:.4;pointer-events:none}
 #fxDeck .fxactrow{margin-top:4px;align-items:center;border-top:1px solid var(--line);padding-top:6px}
 #fxDeck .fxactl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);flex:none}
-#fxDeck .fxact{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1}
+#fxDeck .fxactrow{flex-wrap:nowrap}
+#fxDeck .fxact{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;flex:1;min-width:0;height:26px;overflow:hidden;white-space:nowrap}      /* v40: one fixed line, so the deck never changes height */
+#fxDeck .fxact .fxchip{flex:none}
 #fxDeck .fxchip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;font-size:11px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);cursor:pointer}
 #fxDeck .fxchip i{width:8px;height:8px;border-radius:50%;flex:none}
 #fxDeck .fxchip span{color:var(--mut);font-size:10px}
@@ -523,7 +525,35 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 #secDue .duedates summary{cursor:pointer;font-size:11px;color:var(--mut);margin:2px 0 4px}
 #secDue .fcex{font-size:10.5px;line-height:1.5;margin:3px 0 4px}
 #secDue .fcex a{color:var(--acc);cursor:pointer}
-#secRisk{margin-top:8px;padding-top:7px;border-top:1px dashed var(--line)}
+/* v40: the left panel is a list of sections the user arranges (✎), with optional group headings */
+#secRisk{}
+#secRoll:empty,#secRisk:empty{display:none}
+body.cmode .lpD,body:not(.cmode) .lpC,#leftScroll .lpOff{display:none!important}
+.lpgrp{font-size:10.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--acc);margin:12px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+.lpgrp.first{margin-top:2px;padding-top:0;border-top:0}
+.lpgrp.empty{display:none}
+#lpEdit{position:absolute;top:6px;right:12px;z-index:4;padding:2px 7px;font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--mut);cursor:pointer}
+#lpEdit:hover{color:var(--acc);border-color:var(--acc)}
+body.ro #lpEdit,body.ro #tbEdit{display:none}
+.lprow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;margin-bottom:4px;background:var(--panel2);cursor:grab}
+.lprow.hd{background:transparent;border-style:dashed}
+.lprow.hd input[type=text]{flex:1;font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:11px}
+.lprow .lpn{flex:1}
+.lprow .lpmode{font-size:10.5px;color:var(--mut)}
+.lprow.drag{opacity:.4}
+.lprow.over{border-color:var(--acc);box-shadow:0 -2px 0 var(--acc)}
+.lprow button{padding:1px 7px;font-size:11px}
+/* v40: tools pinned to the top bar (✎ chooses which) */
+#tbPins{display:flex;align-items:center;gap:4px}
+#tbPins:empty{display:none}
+#tbPins .tbpin.on{background:var(--acc);color:#052733;border-color:var(--acc)}
+#tbEdit{padding:4px 7px;font-size:12px;color:var(--mut)}
+#tbEdit:hover{color:var(--acc);border-color:var(--acc)}
+.mpop .tbHidden{display:none!important}
+.mpop .msep.tbsep{display:none}
+header.c1 #tbPins .hl,header.c2 .hl{display:none}
+header.c2 .bigbtn,header.c2 #bSet,header.c2 #bEdit{padding:6px 9px;letter-spacing:.3px}
+header.c3 #pTitle{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #secRisk:empty{display:none}
 .menu{position:relative}
 .menu .mbtn::after{content:"\25be";margin-left:4px;font-size:9px;opacity:.7}
@@ -1295,7 +1325,7 @@ body.hastab .dock{right:46px}
 <div id="bootfail"></div>
 <div id="app">
 <header>
-  <h1 id="pTitle">186688</h1>
+  <h1 id="pTitle">3D Viewer</h1>
   <span class="sub">3D Site Viewer</span>
   <span id="roStamp"></span>
   <span class="vsep"></span>
@@ -1305,11 +1335,11 @@ body.hastab .dock{right:46px}
     <button class="mitem" id="bStart">✅ Getting-started checklist</button>
     <div class="msep"></div>
     <button class="mitem" id="bShared">🤝 Shared model… <span class="mihint">sync with the other leads</span></button>
-    <button class="mitem" id="bBundle">📦 Export project bundle…</button>
+    <button class="mitem" id="bBundle">📦 Export project bundle… <span class="mihint">backup, everything in one file</span></button>
     <button class="mitem" id="bHist">🕓 Change history…</button>
     <button class="mitem" id="bDraw">🔗 Link drawings from a folder… <span class="mihint">issued PDFs → packages</span></button>
     <div class="msep"></div>
-    <button class="mitem" id="bExp">⬇ Export geometry (JSON)</button>
+    <button class="mitem" id="bExp">⬇ Export geometry only (JSON) <span class="mihint">packages, no plan or schedule</span></button>
     <button class="mitem" id="bImp">⬆ Import geometry (JSON)…</button>
     <button class="mitem" id="bRst">↺ Discard all changes…</button>
     <div class="msep"></div>
@@ -1348,7 +1378,6 @@ body.hastab .dock{right:46px}
     <button class="mitem" id="bViewer">📤 Viewer copy for the team… <span class="mihint">read-only file</span></button>
     <button class="mitem" id="bExports">⬇ Exports… <span class="mihint">plan picture, look-ahead PDF, tables</span></button>
     <button class="mitem" id="bStory">🎬 Storyboard to PowerPoint…</button>
-    <button class="mitem" id="bRender">📷 AI render… <span class="mihint">picture + prompt for the AI image tool</span></button>
     <div class="msep"></div>
     <button class="mitem" id="bViews">🎞 Saved views and tours</button>
     <button class="mitem" id="bPins">📌 Review pins</button>
@@ -1363,33 +1392,32 @@ body.hastab .dock{right:46px}
 
 <aside class="left">
  <div id="leftScroll">
-  <div class="sec srch"><h3>Search or ask</h3>
+  <div class="sec srch" id="secSearch" data-lp="search"><h3>Search or ask</h3>
     <div class="srchbox"><span class="srchi">🔍</span>
       <input type="text" id="q" autocomplete="off" spellcheck="false" placeholder="Search, or ask: steel BMI due in February">
       <button id="qX" title="Clear the search" style="display:none">✕</button>
       <button id="qH" title="What can I ask?">?</button></div>
     <div id="qMsg"></div>
     <div id="qHelp" style="display:none"></div></div>
-  <div class="sec" id="secDue"><h3 class="fch"><span>⏱ What's due</span><button class="fcclrall" data-fcclrall="fc" title="Clear the list and show the whole model again">✕ Clear</button></h3>
+  <div class="sec" id="secDue" data-lp="due"><h3 class="fch"><span>⏱ What's due</span><button class="fcclrall" data-fcclrall="fc" title="Clear the list and show the whole model again">✕ Clear</button></h3>
     <div class="fcseg duemode"><button data-duemode="design" title="Design dates: when each package is due to be issued (IFC)">✎ Design (IFC)</button><button data-duemode="construction" title="Construction dates: what is being built, starting or finishing">🏗 Construction</button></div>
     <div class="duerow"><span class="mut">Next</span><button class="mini" data-duew="2">2</button><button class="mini" data-duew="4">4</button><button class="mini" data-duew="8">8</button><input type="number" id="fcw" value="4" min="1" max="104" title="Weeks ahead"><button id="fcgo" title="Show everything due in this many weeks">weeks ⏎</button></div>
     <details class="duedates"><summary>Between two dates</summary><div class="fcask"><input type="date" id="fcfrom" title="From"><span class="mut">→</span><input type="date" id="fcto" title="To">
       <button id="fcrg" title="Everything due between these dates">Go</button></div></details>
     <div class="fcex mut">Or ask in the search box: <a data-askex>steel due in March</a> · <a data-askex>overdue</a> · <a data-askex>starting next month</a></div>
     <div id="fcres"></div>
-    <div id="secRisk"></div></div>
-  <div id="panelDesign">
-    <div class="sec" id="secStatus"></div>
-    <div class="sec" id="secDG"></div>
-    <div class="sec" id="secLeads"></div>
-    <div class="sec" id="secArea"></div>
-    <div class="sec" id="secScope"></div>
-    <div class="sec" id="secChanged"><div id="chgres"></div></div>
-  </div>
-  <div id="panelConstruction" style="display:none">
-    <div class="sec" id="secCLegend"></div>
-    <div class="sec"><button id="cSched" class="wide">🏗 Construction schedule…</button></div>
-  </div>
+    </div>
+  <div class="sec lpD" id="secRisk" data-lp="risk"></div>
+  <div class="sec lpD" id="secRoll" data-lp="roll"></div>
+  <div class="sec lpD" id="secStatus" data-lp="status"></div>
+  <div class="sec lpD" id="secDG" data-lp="dg"></div>
+  <div class="sec lpD" id="secLeads" data-lp="leads"></div>
+  <div class="sec lpD" id="secArea" data-lp="area"></div>
+  <div class="sec lpD" id="secScope" data-lp="scope"></div>
+  <div class="sec lpD" id="secChanged" data-lp="changed"><div id="chgres"></div></div>
+  <div class="sec lpC" id="secCLegend" data-lp="clegend"></div>
+  <div class="sec lpC" id="secCSched" data-lp="csched"><button id="cSched" class="wide">🏗 Construction schedule…</button></div>
+  <div id="panelDesign" hidden></div><div id="panelConstruction" hidden></div>
  </div>
  <div id="modeTabs">
    <button class="modetab on" data-mode="design"><span class="mtico">✎</span>DESIGN</button>
@@ -5870,6 +5898,14 @@ function foreignSummary(){
 function offerForeignRecord(){
   const f=foreignSummary();
   if(!f)  {claimStorage();return}
+  /* v40: this file was upgraded FROM that session - its work is already in here. Take over quietly; the old
+     record is kept under KEY_other_<uid>, as when you choose "Keep this file's geometry". */
+  if(BAKED_SETTINGS&&BAKED_SETTINGS.UPFROM&&storedUID===BAKED_SETTINGS.UPFROM){
+    try{const raw=localStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+"_other_"+storedUID,raw)}catch(e){}
+    claimStorage();save();saveSettings();
+    logEvent("info","took over the saved session of the file this was upgraded from");
+    return;
+  }
   const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   showModal('<h2 class="ph">A different file has saved work under this project number</h2>'+
     '<p class="mut" style="line-height:1.6">Your browser keeps saved edits per project '+
@@ -8138,12 +8174,16 @@ function chips(){
     const keys=activeStatusKeys().filter(k=>!HIDDEN.status.has(k))
       .sort((a,b)=>(STATUS[a].o||5)-(STATUS[b].o||5));
     const roll=pctRollup(data.filter(vis));
-    secSt.innerHTML=(roll?'<div class="rollup" id="rollUp" title="Average design '+
+    /* v40: the design-complete bar is its own section, so it can be moved in the left panel */
+    const sr=$("#secRoll");
+    if(sr)sr.innerHTML=roll?'<div class="rollup" id="rollUp" title="Average design '+
       'completion across the '+roll.n+' visible package(s). Click for a breakdown.">'+
       '<div class="rlab">Design complete <b>'+roll.avg+'%</b>'+
       '<span class="mut">'+roll.n+' pkg</span></div>'+
       '<div class="pctbar"><i style="width:'+roll.avg+'%;background:'+
-        rampColor("#f59e0b",roll.avg)+'"></i></div></div>':'')+
+        rampColor("#f59e0b",roll.avg)+'"></i></div></div>':'';
+    lpTidy();
+    secSt.innerHTML=
       '<div class="ghdr"><h3>Status</h3>'+
       '<button class="mini" data-all="st">All</button>'+
       '<button class="mini" data-none="st">None</button></div>'+
@@ -8378,7 +8418,7 @@ function setMode(m){
   if(cp)cp.style.display=(appMode==="construction")?"":"none";
   const cb=$("#menuColor");
   if(cb)cb.style.display=(appMode==="construction")?"none":"";
-  dueSync();
+  dueSync();lpTidy();
   clearForecast(true);
   syncTimeline();goLive(true);
   chips();invalidate();panel();
@@ -14027,18 +14067,20 @@ const STALE_AFTER_DAYS=45;        /* nag gently even with no network     */
    it works offline, which the manifest changelog does not. */
 const CHANGES=[
   {n:40,name:"v40",date:"2026-12-08",items:[
-    "A simpler top bar: Project, Color by, Show and Share are menus with check marks; Schedule, Gantt and Share are big, easy-to-find buttons. Essentials mode (Show menu) hides the advanced tools for new users.",
-    "What's due: one box under the search replaces Forecast and Lookahead - Design or Construction, next 2 / 4 / 8 weeks or a date range, with example questions. The search understands more: “two weeks”, “by the end of the month”, “past 10 days”, everyday words for scopes (concrete, pipe, cable…), one-letter typos, and activity names.",
+    "Upgrading: drop the old project .html file into Upgrade a project - no export step. It brings the geometry, schedule, site plan, settings and the work saved in this browser, and the new file opens without the “saved work found” question. A geometry-only JSON is flagged clearly before anything is built.",
+    "A simpler top bar: Project, Color by, Show and Share are menus with check marks; Schedule, Gantt and Share are big, easy-to-find buttons. Labels, Envelopes, Below grade and Section box stay on the bar; its ✎ chooses which tools sit there. Essentials mode (Show menu) hides the advanced tools for new users.",
+    "Your left panel: its ✎ shows or hides each section, drags them into any order and adds headings to section them off.",
+    "What's due: one box replaces Forecast and Lookahead - Design or Construction, next 2 / 4 / 8 weeks or a date range, with example questions. The search understands more: “two weeks”, “by the end of the month”, “past 10 days”, everyday words for scopes (concrete, pipe, cable…), one-letter typos, and activity names.",
     "The Schedule window has four big tabs - Load / update, Links, Changes, Register - and Link mode: pick an activity, select objects on the model, press Link.",
     "Settings are in six groups with a search box that finds any setting. New Schedule › Vocabulary panel: your milestone codes, area prefixes and abbreviations, used when names are matched.",
     "Help is organised by task (Getting started, Everyday, Sharing, Admin), with a glossary - dotted words explain themselves on hover - and a shortcut list on the ? key.",
-    "New-project wizard in four steps, starting with the size of the job (small site such as a valve station, or a facility); steps that need a schedule are skipped when there is none. A getting-started checklist follows the first days of a new project.",
+    "New-project wizard in four steps, starting with the size of the job (small site such as a valve station, or a facility); steps that need a schedule are skipped when there is none. A getting-started checklist follows the first days of a new project (never an upgraded one).",
     "DXF site plans: the wizard reads a DXF as the plan, at its exact drawn scale.",
     "Gantt: the schedule as bars under the model, grouped by WBS, with the critical path (float or the driving chain), Today, zoom, and a what-if mode that drags bars and moves the linked packages' dates when applied. Clicking a bar selects its packages.",
     "Quantities: concrete CY, piles, steel tons and run lengths by scope, area or group, earned against planned with an S-curve, and an Excel export.",
     "Site logistics: cranes (with reach, mast and a load chart), laydown areas, haul roads and temporary facilities drawn on the plan with dates, and a lift check of what the crane can reach.",
     "Storyboard: saved views become a PowerPoint deck - a picture and caption per view - written here, no add-in.",
-    "Presentation look: a real-time daylight preset that works while orbiting, scrubbing and recording; press again to get your own settings back. AI render: saves a clean picture and a ready-made prompt (materials by scope, light, surroundings) for the company AI image tool.",
+    "Presentation look: a real-time daylight preset that works while orbiting, scrubbing and recording; press again to get your own settings back.",
     "Schedule files keep total float and predecessors (XER, MS Project, CSV), used by the Gantt critical path."
   ]},
   {n:39,name:"v39",date:"2026-12-05",items:[
@@ -14438,12 +14480,12 @@ function openAbout(tab){
     'that file will never update itself \u2014 it holds the code it was built with. You '+
     'move the work onto the new code instead:</p>'+
     '<div class="wzgeo">'+
-      '<div class="wzgeostep"><b>1</b> <span>In this file: <strong>Data \u2192 Export '+
-      'project bundle</strong></span></div>'+
-      '<div class="wzgeostep"><b>2</b> <span>Download the newest viewer from the folder'+
+      '<div class="wzgeostep"><b>1</b> <span>Download the newest viewer from the folder'+
       '</span></div>'+
-      '<div class="wzgeostep"><b>3</b> <span>In that one: <strong>Upgrade a project</strong> '+
-      'on its start screen, drop the bundle in</span></div>'+
+      '<div class="wzgeostep"><b>2</b> <span>Open it in the same browser and choose <strong>Upgrade a project</strong> '+
+      'on its start screen</span></div>'+
+      '<div class="wzgeostep"><b>3</b> <span>Drop <strong>this project file</strong> (the .html) in. '+
+      'It brings everything, including the work saved in this browser</span></div>'+
       '<div class="wzgeostep"><b>4</b> <span>Check the new file, then archive the old one'+
       '</span></div>'+
     '</div>'+
@@ -14717,21 +14759,20 @@ let UPG=null;
 function openUpgrade(){
   UPG=null;
   showModal('<h2 class="ph">Upgrade an existing project</h2>'+
-    '<p class="mut" style="line-height:1.65">Drop in a project bundle and it will be '+
+    '<p class="mut" style="line-height:1.65">Drop in your <b>old project file</b> (the .html you work in) and it will be '+
     'rebuilt on this viewer\u2019s code \u2014 <b>'+BUILD.name+'</b>. Geometry, schedule, '+
-    'site plan, scale and your custom statuses all come across.</p>'+
+    'site plan, scale, settings and your custom statuses all come across, including the work saved in this browser.</p>'+
     '<div class="revsum">Your existing project file is not touched. Check the new one '+
     'before you retire the old.</div>'+
-    '<div class="field" style="margin-top:12px"><label>The bundle</label>'+
+    '<div class="field" style="margin-top:12px"><label>The old project file, or a project bundle</label>'+
       '<div id="upDrop" class="drop"><input type="file" id="upFile" '+
-      'accept=".json,.pwrproj.json" hidden>'+
-      '<b>Drop the .pwrproj.json here</b><br>'+
+      'accept=".html,.htm,.json,.pwrproj.json" hidden>'+
+      '<b>Drop the project .html (or a .pwrproj.json bundle) here</b><br>'+
       '<span class="mut">or click to browse</span></div></div>'+
     '<div id="upOut"></div>'+
-    '<div class="revsum"><b>No bundle yet?</b> Open your existing project file and '+
-    'choose <b>Data \u2192 Export project bundle</b>. An older <b>Export JSON</b> also '+
-    'works, but it carries geometry only \u2014 you will need to add the site plan and '+
-    'schedule again afterwards.</div>',
+    '<div class="revsum mut" style="font-size:12px">Use the same browser you work on the project in, so its latest saved work is found. '+
+    'A bundle (<b>Project \u2192 Export project bundle</b>) works too. <b>Export geometry (JSON)</b> is <u>not</u> enough on its own: '+
+    'it has no site plan, schedule or settings.</div>',
     {title:"Upgrade a project",fixedSize:true});
   const d=$("#upDrop");
   d.onclick=()=>$("#upFile").click();
@@ -14741,7 +14782,111 @@ function openUpgrade(){
     const f=e.dataTransfer.files[0];if(f)upRead(f)};
   $("#upFile").onchange=e=>{if(e.target.files[0])upRead(e.target.files[0])};
 }
+/* v40: upgrade straight from the old project file. The file is opened, unseen, in a frame of this page - same
+   browser storage, so it loads exactly what it shows when you open it, saved work included - and its own
+   buildBundle() collects everything. Works for any version since v16. */
+/* Fallback when the frame cannot be used: read what is built into the file's text, and take this browser's saved
+   work for it (geometry, settings, schedule, plan, history, pins) when that record belongs to the same file. */
+function upBundleFromText(text){
+  const val=n=>{const s=constSpan(text,n);if(!s.ok)return undefined;
+    const v=text.slice(s.i+s.key.length,s.end).trim();
+    try{return JSON.parse(v)}catch(e){try{return Function('"use strict";return ('+v+')')()}catch(e2){return undefined}}};
+  const PJ=val("PROJECT")||{}, BS=val("BAKED_SETTINGS")||{}, UID=val("BUILD_UID")||"", BLD=val("BUILD")||null;
+  let pk=val("SEED")||[], sch=val("BAKED_SCHEDULE")||null, hist=val("BAKED_HISTORY")||null, pins=BS.PINS||null;
+  const gm=/<img id="ground" src="([^"]*)"[^>]*?width="(\d+)"[^>]*?height="(\d+)"/.exec(text);
+  let plan=gm&&gm[1].length>200?{src:gm[1],w:+gm[2],h:+gm[3],name:PJ.gaFile||PJ.ga||"site plan"}:null;
+  const st=Object.assign({},BS);
+  const K="nppd_prs_3d_v12_"+PJ.id, J=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+  let own=false,other=null;
+  try{
+    const sid=localStorage.getItem(K+"_uid"), live=J(K);
+    if(Array.isArray(live)&&live.length){
+      if(sid===UID){own=true;pk=live;
+        const s=J(K+"_settings");if(s)Object.assign(st,s);
+        const c=J(K+"_sched");if(c&&c.rows&&c.rows.length)sch=c;
+        const g=J(K+"_ground");if(g&&g.src){plan={src:g.src,w:g.w,h:g.h,name:g.name||"site plan"};if(g.ftPerPx)PJ.ftPerPx=g.ftPerPx;PJ.groundW=g.w;PJ.groundH=g.h}
+        const h=J(K+"_hist");if(h&&Array.isArray(h.snaps)&&h.snaps.length)hist=h;
+        const p=J(K+"_pins");if(Array.isArray(p))pins=p;
+      }else{const ed=J(K+"_lastedit");other={n:live.length,packages:live,when:ed&&ed.at||""}}
+    }
+  }catch(e){}
+  const bundle={kind:"pwr-4d-project",bundleFormat:BUNDLE_FORMAT,exportedAt:new Date().toISOString(),
+    sourceBuild:BLD,sourceUID:UID,lastEdit:BS.LASTEDIT||null,
+    project:Object.assign({},PJ,{groundW:PJ.groundW||(plan&&plan.w)||0,groundH:PJ.groundH||(plan&&plan.h)||0}),
+    packages:pk,sitePlan:plan,schedule:sch,
+    taxonomy:{STATUS:st.STATUS,DGROUPS:st.DGROUPS,SGROUPS:st.SGROUPS,AREACOL:st.AREACOL,DATEFIELDS:st.DATEFIELDS,LEADS:st.LEADS},
+    history:hist,
+    settings:{LBLCFG:st.LBLCFG,RSET:st.RSET,LBL:st.LBL,UISET:st.UISET,PINS:pins,HIDDEN:st.HIDDEN,view:st.view}};
+  return {bundle,own,other};
+}
+function upReadHtml(f){
+  const out=$("#upOut");
+  const say=(h,cls)=>{if(out)out.innerHTML='<div class="prog'+(cls?' '+cls:'')+'">'+h+'</div>'};
+  say('<b>Opening '+ESC(f.name)+'\u2026</b><br><span class="mut">Collecting its geometry, schedule, site plan and settings. This takes a few seconds.</span>');
+  const fail=m=>say('<b>'+m+'</b>','bad');
+  f.text().then(text=>{
+    if(!/const BUILD_UID=/.test(text)||!/const PROJECT=\{/.test(text)){fail("That is not a project file from this tool.");return}
+    if(/const PROJECT=\{\s*id:"MASTER"/.test(text)){fail("That is a blank master, not a project file.");return}
+    if(/const VIEWER_MODE=true/.test(text)){fail("That is a read-only viewer copy. Upgrade from the project file itself (the one you edit).");return}
+    /* the frame could not be used: read the file's text and this browser's saved record directly */
+    const fallback=()=>{
+      try{
+        const r=upBundleFromText(text), raw=r.bundle;
+        const problems=bundleProblems(raw);
+        if(problems.length){fail("The old file could not be read: "+problems.join(" "));return}
+        const m=bundleMigrate(raw);
+        m.notes.unshift("Read from the text of "+f.name+(r.own?", with the work saved in this browser.":" (what was built into it)."));
+        UPG={bundle:m.bundle,notes:m.notes,fileName:f.name,bytes:f.size,fromHtml:true,other:r.other};
+        upRender();
+      }catch(e){fail("The old file could not be read. Open it and use Project (or Data) → Export project bundle, then drop the bundle here.")}
+    };
+    const fr=document.createElement("iframe");
+    fr.setAttribute("aria-hidden","true");
+    fr.style.cssText="position:fixed;left:-3000px;top:0;width:1280px;height:800px;border:0;opacity:0;pointer-events:none";
+    let done=false;
+    const finish=()=>{done=true;setTimeout(()=>{try{fr.remove()}catch(e){}},50)};
+    const timer=setTimeout(()=>{if(done)return;finish();
+      fallback()},45000);
+    fr.onload=()=>{
+      let tries=0;
+      const poll=()=>{
+        if(done)return;
+        let w=null,ok=false;
+        try{w=fr.contentWindow;ok=typeof w.buildBundle==="function"&&w.eval("typeof data!=='undefined'&&Array.isArray(data)")}
+        catch(e){clearTimeout(timer);finish();
+          fallback();return}
+        if(!ok){if(++tries<150)setTimeout(poll,200);return}
+        setTimeout(()=>{
+          if(done)return;
+          try{
+            const conflict=!!w.eval("typeof uidConflict!=='undefined'&&uidConflict");
+            const raw=JSON.parse(JSON.stringify(w.buildBundle({})));
+            let other=null;
+            if(conflict){
+              /* the browser's saved session for this project number belongs to another file (e.g. a newer build) */
+              try{const k=w.eval("KEY"), s=JSON.parse(localStorage.getItem(k)||"null");
+                if(Array.isArray(s)&&s.length){let ed=null;try{ed=JSON.parse(localStorage.getItem(k+"_lastedit")||"null")}catch(e){}
+                  other={n:s.length,packages:s,when:ed&&(ed.t||ed.when||ed.at)||""}}}catch(e){}
+            }
+            clearTimeout(timer);finish();
+            const problems=bundleProblems(raw);
+            if(problems.length){fail("The old file could not be read: "+problems.join(" "));return}
+            const m=bundleMigrate(raw);
+            m.notes.unshift(conflict?"Collected from "+f.name+": the data built into the file (this browser\u2019s saved work for the project belongs to a different file)."
+              :"Collected from "+f.name+", including the work saved in this browser.");
+            UPG={bundle:m.bundle,notes:m.notes,fileName:f.name,bytes:f.size,fromHtml:true,other};
+            upRender();
+          }catch(e){clearTimeout(timer);finish();fail("The old file could not be read ("+ESC(e.message||e)+"). Open it and export a project bundle instead.")}
+        },1500);
+      };
+      poll();
+    };
+    document.body.appendChild(fr);
+    fr.srcdoc=text;
+  }).catch(()=>fail("That file could not be read."));
+}
 function upRead(f){
+  if(/\.html?$/i.test(f.name)){upReadHtml(f);return}
   const out=$("#upOut");
   if(out)out.innerHTML='<div class="prog"><b>Reading '+ESC(f.name)+'\u2026</b><br>'+
     '<span class="mut">'+(f.size/1048576).toFixed(2)+' MB</span></div>';
@@ -14764,7 +14909,7 @@ function upRead(f){
       return;
     }
     const m=bundleMigrate(raw);
-    UPG={bundle:m.bundle,notes:m.notes,fileName:f.name,bytes:f.size};
+    UPG={bundle:m.bundle,notes:m.notes,fileName:f.name,bytes:f.size,geomOnly:!Array.isArray(raw)&&raw.kind!=="pwr-4d-project"||Array.isArray(raw)};
     upRender();
   };
   r.readAsText(f);
@@ -14786,6 +14931,10 @@ function upRender(){
 
   out.innerHTML=
     '<div class="prog ok"><b>'+esc(UPG.fileName)+'</b> read successfully.</div>'+
+    (UPG.geomOnly?'<div class="prog bad" style="margin-top:10px"><b>\u26a0 This is a geometry-only export, not the whole project.</b><br>'+
+      '<span>It has no site plan, no schedule, no settings, leads or saved views. The new file would open without them.</span><br>'+
+      '<span class="mut">Drop the old project <b>.html</b> file here instead (it brings everything), or in the old file choose '+
+      '<b>Export project bundle</b>.</span></div>':'')+
     (behind?'<div class="revsum" style="border-color:#22c55e">'+
       '<b>Built with '+esc(sb.name||("build "+sb.n))+' \u2014 '+behind+' version'+
       (behind===1?'':'s')+' behind.</b> '+
@@ -14827,9 +14976,14 @@ function upRender(){
       '\u2014 suggested from the project name</span></label>'+
     '<input type="text" id="upName" value="'+
       suggestFileName(pj).replace(/"/g,"&quot;")+'"></div></div>'+
+    (UPG.other?'<div class="revsum" style="border-color:#38d6ff"><b>This browser also holds saved work for project '+esc(pj.id||"")+'</b> \u2014 '+
+      UPG.other.n+' package(s)'+(UPG.other.when?', last saved '+esc(String(UPG.other.when).slice(0,16).replace("T"," ")):'')+
+      ', owned by a different file (for example one already upgraded).'+
+      '<label class="cb" style="margin-top:6px"><input type="checkbox" id="upOther"> Use that saved geometry instead of the one in '+esc(UPG.fileName)+
+      '</label><span class="mut">The site plan, schedule and settings still come from '+esc(UPG.fileName)+'.</span></div>':'')+
     '<div class="row" style="margin-top:10px">'+
-    '<button id="upGo" class="wide savebtn">\u2b07 '+
-      "Build the upgraded file"+'</button>'+
+    '<button id="upGo" class="wide '+(UPG.geomOnly?'':'savebtn')+'">\u2b07 '+
+      (UPG.geomOnly?"Build anyway, geometry only":"Build the upgraded file")+'</button>'+
     '<button id="upAgain">'+"Choose a different bundle"+
     '</button></div>'+
     '<div id="upBuildOut"></div>';
@@ -14857,6 +15011,10 @@ function upWhatsNew(fromBuild){
 }
 function upBuild(){
   if(!UPG)return;
+  if(UPG.other&&$("#upOther")&&$("#upOther").checked){
+    try{UPG.bundle.packages=bundleMigrate(Object.assign({},UPG.bundle,{packages:JSON.parse(JSON.stringify(UPG.other.packages))})).bundle.packages}catch(e){}
+    UPG.usedOther=true;
+  }
   const b=UPG.bundle, pj=b.project||{};
   const out0=$("#upBuildOut");
   if(out0)out0.innerHTML='<div class="prog"><b>Building\u2026</b></div>';
@@ -14914,6 +15072,10 @@ function upBuild(){
   ["LBLCFG","RSET","LBL","UISET","HIDDEN","view","PINS"].forEach(k=>{
     if(se[k])baked[k]=se[k]});
   if(b.lastEdit&&typeof b.lastEdit==="object")baked.LASTEDIT=b.lastEdit;      /* v32 */
+  /* v40: an upgraded file never shows the getting-started checklist */
+  baked.UISET=Object.assign({},baked.UISET);baked.UISET.gs=Object.assign({},baked.UISET.gs,{isNew:false,force:false});
+  /* v40: the browser session this upgrade was collected from; the new file takes it over without asking */
+  if(UPG.fromHtml&&!UPG.usedOther&&b.sourceUID)baked.UPFROM=b.sourceUID;
   r=wzReplaceConst(out,"BAKED_SETTINGS",JSON.stringify(baked));
   if(!r.ok)problems.push("BAKED_SETTINGS: "+r.why);
   out=r.out;
@@ -15059,7 +15221,7 @@ function openLauncher(opts){
       '<button class="lnc" id="lncOpen">'+
         '<span class="lncicon">📦</span>'+
         '<span class="lnch">Upgrade a project</span>'+
-        '<span class="lncd">Drop in a <span class="mono">.pwrproj.json</span> bundle exported '+
+        '<span class="lncd">Drop in your old project <b>.html</b> file (or a <span class="mono">.pwrproj.json</span> bundle) '+
         'from any earlier version. It is rebuilt on '+BUILD.name+' with your geometry, '+
         'schedule, site plan and settings intact.</span>'+
       '</button>'+
@@ -16206,7 +16368,8 @@ function fxActiveDraw(){
   const L=FX.active.slice().sort((a,b)=>b.f-a.f).slice(0,7);
   const h=L.length?L.map(x=>'<button class="fxchip" data-fxa="'+ESC(x.z.id)+'" title="Select it"><i style="background:'+ESC((STATUS[x.z.status]||{}).c||"#64748b")+'"></i>'+
     ESC((x.z.name||"(unnamed)").slice(0,26))+'<span>'+Math.round(Math.min(1,x.f)*100)+'%</span></button>').join("")+
-    (FX.active.length>L.length?'<span class="mut"> +'+(FX.active.length-L.length)+' more</span>':''):'<span class="mut">Nothing is being built at this date.</span>';
+    '':'<span class="mut">Nothing is being built at this date.</span>';
+  fxTxt($("#fxActN"),FX.active.length?"("+FX.active.length+")":"");
   if(el._h!==h){el.innerHTML=h;el._h=h;
     el.querySelectorAll("[data-fxa]").forEach(b=>b.onclick=()=>{const z=data.find(q=>q.id===b.dataset.fxa);if(!z)return;
       selIds=new Set([z.id]);selPart=0;const bb=packageBounds2D(z);if(bb){cam.tx=bb.cx;cam.ty=bb.cy;camTouched=true}invalidate();panel()})}
@@ -16345,7 +16508,7 @@ function fxDeckRender(){
         cb("fxHudCb",C.hud,"Big date and progress on the model")+cb("fxPres",C.presenter,"Presenter size (larger text for a projector)")+cb("fxActCb",C.active,"List what is being built now")+
       '</div>'+
     '</div>':'')+
-    (C.active?'<div class="fxrow fxactrow"><span class="fxactl">Building now</span><div id="fxAct" class="fxact"></div></div>':'');
+    (C.active?'<div class="fxrow fxactrow"><span class="fxactl">Building now <b id="fxActN"></b></span><div id="fxAct" class="fxact"></div></div>':'');
   fxWireDeck(d);
   fxHistDraw();
   if(live)fxActiveDraw();
@@ -24519,7 +24682,7 @@ function wzBuild(){
   /* v40: a small site opens with feet-and-inches, a 6 in snap, two decimals
      and low default heights; a facility keeps the long-standing defaults */
   const smallUI=wzSmallSite()?{UISET:{jobSize:"small",ftIn:true,geoDec:2,snapFt:0.5,drawHt:1,
-    pilesFarFt:300}}:null;
+    pilesFarFt:300,gs:{isNew:true}}}:{UISET:{gs:{isNew:true}}};     /* v40: only a brand-new project gets the getting-started checklist */
   [["BAKED_SCHEDULE",payload],["BAKED_SETTINGS",smallUI],["BAKED_HISTORY",null]].forEach(kv=>{
     r=wzReplaceConst(out,kv[0],JSON.stringify(kv[1]));
     if(!r.ok)problems.push(kv[0]+": "+r.why);
@@ -25507,8 +25670,18 @@ function gtBuildRows(){
 function openGantt(){
   let d=document.getElementById("ganttDock");
   if(d){d.remove();$("#bGantt").classList.remove("on");return}
-  if(!scheduleReady()){flash("Load a schedule first: 📅 Schedule");openSync("load");return}
   d=document.createElement("div");d.id="ganttDock";
+  if(!scheduleReady()){
+    /* v40: its own panel even with no schedule - the Schedule button is where schedules are loaded */
+    d.style.height="130px";
+    d.innerHTML='<div class="gthd"><b>▤ Gantt</b><span class="spacer"></span><button class="dockx" id="gtX" title="Close">✕</button></div>'+
+      '<div style="padding:18px 16px;display:flex;align-items:center;gap:14px"><span class="mut" style="font-size:13px">'+
+      'No schedule is loaded in this file, so there are no bars to show yet.'+(RO?'':' Load one with the 📅 Schedule button.')+'</span></div>';
+    stage.appendChild(d);$("#bGantt").classList.add("on");
+    ["mousedown","wheel","contextmenu","dblclick"].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation()));
+    $("#gtX").onclick=()=>{d.remove();$("#bGantt").classList.remove("on")};
+    return;
+  }
   d.style.height=(+UISET.ganttH||300)+"px";
   d.innerHTML='<div class="gtgrip" title="Drag to resize"></div><div class="gthd">'+
     '<b>▤ Gantt</b><select id="gtF" title="Which activities">'+
@@ -26239,13 +26412,8 @@ function openStoryboard(){
   };
 }
 /* ============================================================================
-   v40: PRESENTATION LOOK AND AI RENDER HANDOFF. No path tracer: it would add a large renderer to this file, needs
-   a strong graphics card and makes one still image at a time. Instead:
-   - Presentation look: a real-time preset (daylight sky, softer light, thin light edges, no glow) that works
-     while you orbit, scrub the 4D slider and record video. Pressing it again puts your own settings back.
-   - AI render: saves a clean picture of the view plus a written prompt (materials by scope, light, camera) to
-     paste into the company's image tool. These tools can redraw shapes, so the prompt asks them to keep the
-     geometry; check the result against the model before it goes to a client.
+   v40: PRESENTATION LOOK. A real-time preset (daylight sky, softer light, thin light edges, no glow) that works
+   while you orbit, scrub the 4D slider and record video. Pressing it again puts your own settings back.
    ========================================================================== */
 const LOOK_KEYS=["shading","ambient","edges","edgeWidth","edgeDark","glow","bg1","bg2","lbg1","lbg2","ctxOpacity"];
 const LOOK_PRESET={shading:"soft",ambient:0.66,edges:true,edgeWidth:0.8,edgeDark:0.22,glow:false,
@@ -26263,87 +26431,7 @@ function toggleLook(){
   }
   saveSettings();resize();lookSync();draw();
 }
-const RENDER_MAT=[
-  [/conc|found|pad|slab|pier|mat\b|footing|grade beam|trench|vault/i,"cast-in-place concrete with a light grey broom finish and crisp formed edges"],
-  [/pile|h-?pile|helical/i,"driven galvanized steel piles"],
-  [/steel|struct|rack|frame|platform|stair|ladder|support/i,"hot-dip galvanized structural steel"],
-  [/pipe|piping|valve|header|riser|spool/i,"coated carbon steel pipe with a matte industrial paint finish, flanged valves"],
-  [/cable|tray|conduit|duct\s*bank|electrical|elec/i,"aluminium cable tray and grey PVC-coated conduit"],
-  [/fence|gate/i,"chain-link security fence with barbed-wire top"],
-  [/road|access|drive|paving|asphalt/i,"compacted crushed-rock access road"],
-  [/surfac|gravel|yard|rock/i,"clean crushed-gravel yard surfacing"],
-  [/build|enclos|shelter|house|control|pdc|e-?house/i,"prefabricated metal equipment building with light grey insulated panels"],
-  [/tank|vessel|drum|separator|filter|scrubber/i,"white-painted steel vessels"],
-  [/transf|xfmr|breaker|switch|bus/i,"utility substation equipment, porcelain bushings and galvanized supports"],
-  [/ground|grnd/i,"bare copper ground conductors (mostly buried)"]
-];
-function renderScopes(){
-  const n={};
-  data.forEach(z=>{if(typeof vis==="function"&&!vis(z))return;const t=z.type||"Other";n[t]=(n[t]||0)+1});
-  return Object.entries(n).sort((a,b)=>b[1]-a[1]);
-}
-function renderPrompt(o){
-  const sc=renderScopes(), mats=[], seen=new Set();
-  sc.forEach(([s])=>{const m=RENDER_MAT.find(r=>r[0].test(s));const t=m?m[1]:null;
-    if(t&&!seen.has(t)){seen.add(t);mats.push("- "+s+": "+t)}
-    else if(!t&&!seen.has(s)){seen.add(s);mats.push("- "+s+": realistic industrial finish suited to the part")}});
-  const sky={day:"clear midday sun, soft blue sky, crisp shadows",gold:"late-afternoon golden-hour light, long soft shadows, warm sky",
-    over:"bright overcast sky, soft even light, no hard shadows"}[o.light]||"clear midday sun";
-  const set={rural:"flat open rural land with short dry grass and a few distant trees",
-    plant:"next to an existing industrial facility with gravel yards",desert:"arid desert terrain with scrub brush"}[o.setting]||"flat open land";
-  const staged=asOf?" The picture shows the site part-way through the build on "+fcFmt(asOf)+": render only what is drawn.":"";
-  return "Turn this 3D model screenshot into a photorealistic aerial photograph of an industrial "+
-    (PROJECT.discipline?PROJECT.discipline.toLowerCase()+" ":"")+"construction site ("+(PROJECT.name||"project")+").\n\n"+
-    "Keep the geometry exactly as drawn: the same camera angle, the same layout, sizes and positions of every object. "+
-    "Do not add, remove, move or resize equipment, buildings, pipes or foundations. Only change materials, lighting and surroundings."+staged+"\n\n"+
-    "Materials by part of the model:\n"+mats.join("\n")+"\n\n"+
-    "Ground and setting: "+set+". Replace the flat drawing background and any plan lines with real terrain; tie the yard into the ground naturally.\n"+
-    "Light: "+sky+".\n"+
-    "Style: professional engineering photography, sharp focus, natural colour, no people, no text, no labels, no watermarks"+(o.extra?"; "+o.extra:"")+".";
-}
 setTimeout(()=>{try{lookSync()}catch(e){}},0);
-async function renderGrab(){return await grabFrame()}
-function openRender(){
-  if(!useGL){flash("This browser cannot capture the model");return}
-  const o=UISET.renderOpt||{light:"day",setting:"rural",extra:""};
-  showModal('<h2 class="ph">📸 Render for the AI image tool</h2>'+
-    '<p class="mut" style="line-height:1.6">Two parts: a clean picture of the view on screen, and a written prompt. Open the company AI image tool, '+
-    'attach the picture, paste the prompt and send. The tool repaints materials, light and ground - this file does not upload anything.</p>'+
-    '<div class="row"><div class="field"><label>Light</label><select id="rnLight">'+
-      [["day","Midday sun"],["gold","Golden hour"],["over","Overcast"]].map(([k,t])=>'<option value="'+k+'"'+(o.light===k?" selected":"")+'>'+t+'</option>').join("")+'</select></div>'+
-    '<div class="field"><label>Surroundings</label><select id="rnSet">'+
-      [["rural","Open rural land"],["plant","Next to an existing plant"],["desert","Arid / desert"]].map(([k,t])=>'<option value="'+k+'"'+(o.setting===k?" selected":"")+'>'+t+'</option>').join("")+'</select></div></div>'+
-    '<div class="field"><label>Anything else for the prompt (optional)</label><input type="text" id="rnExtra" value="'+ESC(o.extra||"")+'" placeholder="e.g. light snow on the ground, a pickup truck by the gate"></div>'+
-    '<div class="row" style="margin-top:6px;gap:14px"><label><input type="checkbox" id="rnLook"'+(lookOn()?" checked":"")+'> Use the Presentation look for the picture</label>'+
-    '</div>'+
-    '<div class="field" style="margin-top:8px"><label>Prompt (edit it if you like)</label><textarea id="rnPrompt" rows="11" style="width:100%;font:12px/1.45 Consolas,monospace"></textarea></div>'+
-    '<div class="row" style="margin-top:10px;gap:8px"><button id="rnGo" class="wide savebtn">📸 Save the picture and copy the prompt</button><button id="rnCopy">Copy prompt only</button></div>'+
-    '<p class="mut" style="margin-top:10px;font-size:11.5px;line-height:1.5">⚠ Image tools can quietly move or invent equipment. Check the render against the model before it goes to a client, and never present it as a design drawing.</p>',
-    {title:"AI render",big:true});
-  const opt=()=>({light:$("#rnLight").value,setting:$("#rnSet").value,extra:$("#rnExtra").value.trim()});
-  const refresh=()=>{$("#rnPrompt").value=renderPrompt(opt())};
-  refresh();
-  ["#rnLight","#rnSet"].forEach(s=>$(s).onchange=refresh);$("#rnExtra").oninput=refresh;
-  const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){
-    try{const a=$("#rnPrompt");a.select();return document.execCommand("copy")}catch(x){return false}}};
-  $("#rnCopy").onclick=async()=>flash(await copy($("#rnPrompt").value)?"Prompt copied":"Select the prompt and press Ctrl+C");
-  $("#rnGo").onclick=async()=>{
-    const op=opt(), txt=$("#rnPrompt").value, wantLook=$("#rnLook").checked;
-    UISET.renderOpt=op;saveSettings();
-    const copied=await copy(txt);
-    closeModal(true);
-    const lookWas=lookOn();if(wantLook&&!lookWas)toggleLook();
-    await new Promise(r=>setTimeout(r,250));
-    const c=await renderGrab();
-    if(wantLook&&!lookWas)toggleLook();
-    if(!c){flash("No picture could be captured - is the model showing?");return}
-    c.toBlob(b=>{
-      dl(b,(PROJECT.id||"project")+"_render_source_"+today()+".png","image/png");
-      dl(new Blob([txt],{type:"text/plain"}),(PROJECT.id||"project")+"_render_prompt_"+today()+".txt","text/plain");
-      flash("Picture and prompt saved"+(copied?" - prompt is on the clipboard":"")+". Attach the picture in the AI tool and paste.");
-    },"image/png");
-  };
-}
 /* ============================================================================
    v40: LINK MODE. A small dock: search and pick an activity, select objects the usual way (click, Ctrl+click,
    Shift-drag a box), then "Link". A design activity sets the IFC link and date; a construction activity sets the
@@ -26418,6 +26506,195 @@ function linkModeApply(){
 }
 function linkModeEnd(){const d=document.getElementById("linkDock");if(d)d.remove()}
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("linkDock")&&!document.querySelector(".modal-bg,.modal.open"))linkModeEnd()});
+/* ============================================================================
+   v40: YOUR LEFT PANEL AND YOUR TOP BAR. The ✎ at the top of the left panel arranges its sections - show or hide
+   each, drag them into any order, and add headings to section them off. The ✎ in the top bar chooses which
+   tools sit on the bar itself instead of inside the Show and Share menus. Both are saved with the project and
+   travel into viewer copies.
+   ========================================================================== */
+const LP_SECS={
+  search:{l:"🔍 Search or ask"},
+  roll:{l:"Design complete bar",m:"design"},
+  status:{l:"Status",m:"design"},
+  due:{l:"⏱ What's due"},
+  risk:{l:"⚠ At risk",m:"design"},
+  dg:{l:"Design group",m:"design"},
+  leads:{l:"Leads",m:"design"},
+  area:{l:"Area",m:"design"},
+  scope:{l:"Discipline and scope",m:"design"},
+  changed:{l:"Changes since the last viewer copy",m:"design"},
+  clegend:{l:"Construction status",m:"construction"},
+  csched:{l:"Construction schedule button",m:"construction"}
+};
+function lpDefault(){
+  return [{k:"search"},{k:"roll"},{k:"hd",t:"Filters"},{k:"status"},{k:"clegend"},{k:"csched"},{k:"dg"},{k:"leads"},{k:"area"},{k:"scope"},
+    {k:"hd",t:"Schedule"},{k:"due"},{k:"risk"},{k:"changed"}].map(x=>Object.assign({on:true},x));
+}
+function lpList(){
+  let L=Array.isArray(UISET.lp)?UISET.lp.filter(x=>x&&(x.k==="hd"||LP_SECS[x.k])):lpDefault();
+  /* a section added in a later version, missing from a saved layout, goes where the default puts it */
+  const have=new Set(L.map(x=>x.k)), D=lpDefault();
+  D.forEach((x,i)=>{if(x.k==="hd"||have.has(x.k))return;
+    const prev=D.slice(0,i).reverse().find(p=>p.k!=="hd"&&have.has(p.k));
+    const at=prev?L.findIndex(p=>p.k===prev.k)+1:0;L.splice(at,0,Object.assign({},x));have.add(x.k)});
+  return L;
+}
+function lpApply(){
+  const box=document.getElementById("leftScroll");if(!box)return;
+  box.querySelectorAll(".lpgrp").forEach(e=>e.remove());
+  const L=lpList();
+  L.forEach(x=>{
+    let el;
+    if(x.k==="hd"){el=document.createElement("div");el.className="lpgrp";el.textContent=x.t||"";if(x.on===false)el.classList.add("lpOff")}
+    else{el=box.querySelector('[data-lp="'+x.k+'"]');if(!el)return;el.classList.toggle("lpOff",x.on===false)}
+    box.appendChild(el);
+  });
+  /* anything not in the list (e.g. the old wrappers) stays at the end */
+  [...box.children].forEach(c=>{if(!c.dataset.lp&&!c.classList.contains("lpgrp"))box.appendChild(c)});
+  lpTidy();
+}
+/* a heading with nothing showing under it (other mode, all hidden) disappears; the first one loses its rule */
+function lpTidy(){
+  const box=document.getElementById("leftScroll");if(!box)return;
+  let firstSeen=false;
+  [...box.children].forEach(c=>{
+    if(c.classList.contains("lpgrp")){
+      let n=c.nextElementSibling,any=false;
+      while(n&&!n.classList.contains("lpgrp")){if(getComputedStyle(n).display!=="none"){any=true;break}n=n.nextElementSibling}
+      c.classList.toggle("empty",!any);
+      c.classList.toggle("first",any&&!firstSeen&&!c.classList.contains("lpOff"));
+      if(any&&!c.classList.contains("lpOff"))firstSeen=true;
+    }else if(getComputedStyle(c).display!=="none")firstSeen=true;
+  });
+}
+function lpEditOpen(){
+  const L=lpList().map(x=>Object.assign({},x));
+  const save=()=>{UISET.lp=L.map(x=>x.k==="hd"?{k:"hd",t:x.t||"",on:x.on!==false}:{k:x.k,on:x.on!==false});saveSettings();lpApply()};
+  const modeTxt=m=>m==="design"?"design view":m==="construction"?"construction view":"";
+  const render=()=>{
+    const list=$("#lpList");if(!list)return;
+    list.innerHTML=L.map((x,i)=>{
+      const S0=LP_SECS[x.k]||{};
+      return '<div class="lprow'+(x.k==="hd"?' hd':'')+'" draggable="true" data-i="'+i+'">'+
+        '<span title="Drag to move" style="cursor:grab;color:var(--mut)">⠿</span>'+
+        '<input type="checkbox" data-on="'+i+'"'+(x.on!==false?' checked':'')+' title="Show it">'+
+        (x.k==="hd"?'<input type="text" data-t="'+i+'" value="'+ESC(x.t||"")+'" placeholder="Heading">':
+          '<span class="lpn">'+S0.l+(S0.m?' <span class="lpmode">· '+modeTxt(S0.m)+'</span>':'')+'</span>')+
+        '<button data-up="'+i+'" title="Move up"'+(i?'':' disabled')+'>▲</button>'+
+        '<button data-dn="'+i+'" title="Move down"'+(i<L.length-1?'':' disabled')+'>▼</button>'+
+        (x.k==="hd"?'<button data-del="'+i+'" title="Remove this heading">✕</button>':'')+'</div>'}).join("");
+    list.querySelectorAll("[data-on]").forEach(c=>c.onchange=()=>{L[+c.dataset.on].on=c.checked;save()});
+    list.querySelectorAll("[data-t]").forEach(c=>c.oninput=()=>{L[+c.dataset.t].t=c.value;save()});
+    const mv=(i,j)=>{if(j<0||j>=L.length)return;const [x]=L.splice(i,1);L.splice(j,0,x);save();render()};
+    list.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>mv(+b.dataset.up,+b.dataset.up-1));
+    list.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>mv(+b.dataset.dn,+b.dataset.dn+1));
+    list.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{L.splice(+b.dataset.del,1);save();render()});
+    let from=null;
+    list.querySelectorAll(".lprow").forEach(r=>{
+      r.ondragstart=e=>{from=+r.dataset.i;r.classList.add("drag");try{e.dataTransfer.setData("text/plain","")}catch(x){}};
+      r.ondragend=()=>{r.classList.remove("drag");list.querySelectorAll(".over").forEach(o=>o.classList.remove("over"))};
+      r.ondragover=e=>{e.preventDefault();r.classList.add("over")};
+      r.ondragleave=()=>r.classList.remove("over");
+      r.ondrop=e=>{e.preventDefault();const to=+r.dataset.i;if(from==null||from===to)return;
+        const [x]=L.splice(from,1);L.splice(to,0,x);from=null;save();render()};
+    });
+  };
+  showModal('<h2 class="ph">✎ Arrange the left panel</h2>'+
+    '<p class="mut" style="line-height:1.55">Tick what shows, drag (or ▲▼) to reorder, and add headings to section things off. '+
+    'Changes apply as you make them. Sections marked “design view” or “construction view” only appear in that view.</p>'+
+    '<div id="lpList"></div>'+
+    '<div class="row" style="margin-top:10px;gap:8px"><button id="lpAddHd">+ Add a heading</button><span class="spacer"></span>'+
+    '<button id="lpReset">Reset to the standard layout</button><button id="lpDone" class="savebtn">Done</button></div>',
+    {title:"Left panel"});
+  render();
+  $("#lpAddHd").onclick=()=>{L.unshift({k:"hd",t:"New heading",on:true});save();render()};
+  $("#lpReset").onclick=()=>{L.length=0;lpDefault().forEach(x=>L.push(x));save();render()};
+  $("#lpDone").onclick=()=>closeModal();
+}
+(function lpInit(){
+  const aside=document.querySelector("aside.left");
+  if(aside&&!document.getElementById("lpEdit")){
+    const b=document.createElement("button");b.id="lpEdit";b.textContent="✎";
+    b.title="Arrange the left panel: what shows, the order, and headings";
+    b.onclick=lpEditOpen;aside.appendChild(b);
+  }
+  lpApply();
+})();
+
+/* ---- the top bar ---- */
+const TB_ITEMS=[["menuShow",["bMap","bLbl","bEnv","bUG","bSec","bShowAll","bLogi","bLook","bEss","bTheme","bFull"]],
+  ["menuShare",["bViewer","bExports","bStory","bViews","bPins"]]];
+const TB_DEFAULT=["bLbl","bEnv","bUG","bSec"];
+function tbList(){return Array.isArray(UISET.tbPins)?UISET.tbPins:TB_DEFAULT.slice()}
+function tbParts(el){
+  /* "🏷 Labels <span class=mihint>…</span>" -> icon and words, without the hint */
+  const c=el.cloneNode(true);c.querySelectorAll(".mihint").forEach(h=>h.remove());
+  const t=c.textContent.replace(/\s+/g," ").trim(), m=/^(\S+)\s+(.*)$/.exec(t);
+  return m&&/[^\w]/.test(m[1])?{ic:m[1],l:m[2]}:{ic:"",l:t};
+}
+let tbObs=null;
+function tbApply(){
+  const anchor=document.getElementById("menuShow");if(!anchor)return;
+  let box=document.getElementById("tbPins");
+  if(!box){box=document.createElement("span");box.id="tbPins";anchor.after(box)}
+  let ed=document.getElementById("tbEdit");
+  if(!ed){ed=document.createElement("button");ed.id="tbEdit";ed.textContent="✎";
+    ed.title="Choose which tools sit on the top bar";ed.onclick=tbEditOpen;box.after(ed)}
+  if(tbObs)tbObs.disconnect();
+  tbObs=new MutationObserver(ms=>ms.forEach(m=>{const p=box.querySelector('[data-for="'+m.target.id+'"]');
+    if(p)p.classList.toggle("on",m.target.classList.contains("on"))}));
+  box.innerHTML="";
+  setTimeout(hdrFit,0);
+  const pins=new Set(tbList());
+  TB_ITEMS.forEach(([menu,ids])=>ids.forEach(id=>{
+    const o=document.getElementById(id);if(!o)return;
+    o.classList.toggle("tbHidden",pins.has(id));
+    if(!pins.has(id))return;
+    const P=tbParts(o), b=document.createElement("button");
+    b.className="tbpin"+(o.classList.contains("on")?" on":"");b.dataset.for=id;
+    b.title=(o.title||P.l);
+    b.innerHTML=ESC(P.ic)+'<span class="hl"> '+ESC(P.l)+'</span>';
+    b.onclick=e=>{e.stopPropagation();o.click();setTimeout(()=>b.classList.toggle("on",o.classList.contains("on")),0)};
+    box.appendChild(b);
+    tbObs.observe(o,{attributes:true,attributeFilter:["class"]});
+  }));
+  /* separators with nothing showing on one side hide too */
+  TB_ITEMS.forEach(([menu])=>{const mp=document.querySelector("#"+menu+" .mpop");if(!mp)return;
+    const kids=[...mp.children];
+    kids.forEach((k,i)=>{if(!k.classList.contains("msep"))return;
+      const vis=x=>x&&!x.classList.contains("msep")&&!x.classList.contains("tbHidden")&&x.style.display!=="none";
+      let before=false,after=false;
+      for(let j=i-1;j>=0&&!kids[j].classList.contains("msep");j--)if(vis(kids[j]))before=true;
+      for(let j=i+1;j<kids.length&&!kids[j].classList.contains("msep");j++)if(vis(kids[j]))after=true;
+      k.classList.toggle("tbsep",!(before&&after))});
+    const menuEl=document.getElementById(menu);
+    if(menuEl)menuEl.style.display=[...mp.children].some(x=>!x.classList.contains("msep")&&!x.classList.contains("tbHidden")&&!x.classList.contains("mhd"))?"":"none";
+  });
+}
+function tbEditOpen(){
+  const pins=new Set(tbList());
+  const sec=(menu,title)=>{const ids=(TB_ITEMS.find(x=>x[0]===menu)||[0,[]])[1].filter(id=>document.getElementById(id));
+    return '<h3 style="margin:10px 0 6px">'+title+'</h3>'+ids.map(id=>{const P=tbParts(document.getElementById(id));
+      return '<label class="cb" style="margin:3px 0"><input type="checkbox" data-tb="'+id+'"'+(pins.has(id)?' checked':'')+'> '+ESC(P.ic+" "+P.l)+'</label>'}).join("")};
+  showModal('<h2 class="ph">✎ Top bar tools</h2>'+
+    '<p class="mut" style="line-height:1.55">Ticked tools sit on the top bar as their own buttons; the rest stay in their menu. On a narrow screen the buttons show their icon only.</p>'+
+    sec("menuShow","From the 👁 Show menu")+sec("menuShare","From the 📤 Share menu")+
+    '<div class="row" style="margin-top:12px;gap:8px"><button id="tbReset">Reset to the standard bar</button><span class="spacer"></span><button id="tbDone" class="savebtn">Done</button></div>',
+    {title:"Top bar"});
+  const save=()=>{UISET.tbPins=[...document.querySelectorAll("[data-tb]")].filter(c=>c.checked).map(c=>c.dataset.tb);saveSettings();tbApply()};
+  document.querySelectorAll("[data-tb]").forEach(c=>c.onchange=save);
+  $("#tbReset").onclick=()=>{document.querySelectorAll("[data-tb]").forEach(c=>c.checked=TB_DEFAULT.indexOf(c.dataset.tb)>=0);save()};
+  $("#tbDone").onclick=()=>closeModal();
+}
+setTimeout(tbApply,0);
+/* the bar sheds words only when it runs out of room: pinned tools first, then every label, then the long title */
+function hdrFit(){
+  const h=document.querySelector("header");if(!h)return;
+  h.classList.remove("c1","c2","c3");
+  ["c1","c2","c3"].forEach(c=>{if(h.scrollWidth>h.clientWidth+1)h.classList.add(c)});
+}
+window.addEventListener("resize",()=>{clearTimeout(hdrFit._t);hdrFit._t=setTimeout(hdrFit,120)});
+setTimeout(hdrFit,300);setTimeout(hdrFit,1500);
 /* ============================================================================
    v40: HELP BY TASK, NOT BY VERSION. New sections - Getting started, Everyday tasks, Admin tasks, Glossary,
    Keyboard shortcuts, What's new - come first; the older reference sections are sorted under the same headings
@@ -26494,30 +26771,30 @@ function helpGuideHTML(){
     sec("everyday","See what is due",
       '<p><b>What’s due</b> on the left: pick Design (IFC dates) or Construction, then 2, 4 or 8 weeks. <b>Only show these</b> dims the rest. The ▤ <b>Gantt</b> button shows the same schedule as bars; click a bar to light up its packages.</p>')+
     sec("everyday","Change what you see",
-      '<p><b>🎨 Colour</b> colours by status, area, design group or scope. <b>👁 Show</b> turns the site plan, labels, envelopes, below-grade and section box on and off. Right-click an object to hide or isolate it; Show › Show everything brings it all back.</p>')+
+      '<p><b>🎨 Colour</b> colours by status, area, design group or scope. <b>👁 Show</b> turns the site plan, labels, envelopes, below-grade and section box on and off. Labels, envelopes, below grade and section box also sit on the top bar; the <b>✎</b> beside them chooses which tools live on the bar. The <b>✎</b> at the top of the left panel arranges its sections. Right-click an object to hide or isolate it; Show › Show everything brings it all back.</p>')+
     sec("everyday","Edit the model",
       '<p>Press <b>✎ Geometry editor</b>. Pick a shape or a discipline tool along the bottom, then click on the plan. Select an object to change its size and height in the panel on the right; hold <kbd>Ctrl</kbd> for drag handles. Ctrl+Z undoes.</p>')+
     sec("everyday","Play the job through time (4D)",
       '<p>▶ <b>4D</b> at the bottom of the model plays the dates; the slider at the bottom scrubs through them. Saved views (Share › Saved views and tours) keep a camera and a set of filters, and play as a tour.</p>')+
     sec("share","Send the model to the team",
-      '<p><b>📤 Share › Viewer copy</b> writes a read-only file. <b>Exports</b> makes a plan picture, a look-ahead PDF, tables and dates for P6. <b>Storyboard to PowerPoint</b> turns saved views into slides. <b>AI render</b> saves a clean picture and a written prompt to paste into the company AI image tool.</p>')+
+      '<p><b>📤 Share › Viewer copy</b> writes a read-only file. <b>Exports</b> makes a plan picture, a look-ahead PDF, tables and dates for P6. <b>Storyboard to PowerPoint</b> turns saved views into slides.</p>')+
     sec("admin","Admin tasks",
       '<ul><li><b>Back up:</b> Project › Export project bundle, after every working session.</li>'+
-      '<li><b>Move to a new version of the tool:</b> open the new tool, Project › Upgrade an existing project, and drop the bundle.</li>'+
+      '<li><b>Move to a new version of the tool:</b> open the new tool in the same browser, choose Upgrade an existing project, and drop your old project <b>.html</b> file in. (A bundle works too; <i>Export geometry only</i> does not carry the plan, schedule or settings.)</li>'+
       '<li><b>Several leads editing:</b> Project › Shared model.</li>'+
       '<li><b>Settings:</b> ⚙ Settings has six groups and a search box. The schedule’s own words (IFC, AFC, area prefixes) are under Schedule › Schedule words.</li>'+
       '<li><b>Fewer buttons:</b> Show › Essentials only.</li></ul>')+
     sec("keys","Keyboard shortcuts",helpKeysHTML())+
     sec("glossary","Glossary",'<dl class="hgloss">'+GLOSSARY.map(([t,d])=>'<dt>'+t+'</dt><dd>'+d+'</dd>').join("")+'</dl>')+
     sec("new","What’s new in v40",
-      '<ul><li>A simpler top bar: Project, Colour, Show, Schedule, Gantt and Share.</li>'+
+      '<ul><li>A simpler top bar: Project, Colour, Show, Schedule, Gantt and Share, with the tools you pick (✎) on the bar itself.</li><li>Upgrade straight from the old project .html file.</li><li>Arrange the left panel your way (✎).</li>'+
       '<li>One <b>What’s due</b> box; the search box understands more ways of asking.</li>'+
       '<li>One <b>Schedule</b> window with four tabs, and a reader for PDF, P6 XER, Excel, MS Project XML and CSV that shows a report before anything changes.</li>'+
       '<li>Settings in six groups, with search. Help sorted by task, with this glossary.</li>'+
       '<li>Small sites: feet and inches, half-foot snap, pipe supports, valves, small pads.</li>'+
       '<li>DXF import, the Gantt (critical path, what-if), quantities, logistics (cranes and laydown) and storyboard to PowerPoint.</li>'+
       '<li><b>Link mode</b> (Schedule › Links): pick an activity, select objects, press Link.</li>'+
-      '<li><b>Presentation look</b> (Show menu), live while you orbit and play 4D; <b>AI render</b> (Share menu) saves a clean picture and a prompt for the company AI image tool.</li></ul>');
+      '<li><b>Presentation look</b> (Show menu), live while you orbit and play 4D.</li></ul>');
 }
 /* dotted underline on the first use of each glossary term in a section; the title is the meaning */
 function glossWrap(root){
@@ -26737,7 +27014,7 @@ wire("bHelp",openHelp);
 wire("bBug",openBugReport);
 /* v40: new top-bar entries. Looked up when clicked, so each can live with its feature further down. */
 [["bQty","openQuantities"],["bLogi","openLogistics"],["bStart","openChecklist"],["bEss","toggleEssentials"],["bLook","toggleLook"],["bGantt","openGantt"],
- ["bStory","openStoryboard"],["bRender","openRender"]].forEach(([id,fn])=>wire(id,()=>{
+ ["bStory","openStoryboard"]].forEach(([id,fn])=>wire(id,()=>{
   const f=window[fn];if(typeof f==="function")f();else flash("Not available in this copy")}));
 /* v40: Essentials hides the tools a newcomer does not need yet - the PM tab, the Advanced settings, JSON import and
    export, linking drawings from a folder. Nothing is switched off; Show > Essentials only brings it all back. A
@@ -26772,7 +27049,7 @@ function gsRender(){
   let c=document.getElementById("gsCard");
   const G=UISET.gs||{};
   const L=gsItems(), n=L.filter(i=>i.done).length;
-  if(RO||IS_MASTER||G.hide||(n===L.length&&!G.force)){if(c)c.remove();return}
+  if(RO||IS_MASTER||(!G.isNew&&!G.force)||(G.hide&&!G.force)||(n===L.length&&!G.force)){if(c)c.remove();return}      /* v40: only on a new project, never an upgraded one */
   if(!c){c=document.createElement("div");c.id="gsCard";stage.appendChild(c);
     c.addEventListener("mousedown",e=>e.stopPropagation());c.addEventListener("wheel",e=>e.stopPropagation())}
   c.innerHTML='<h4>✅ Getting started <span class="mut" style="font-weight:400">'+n+' of '+L.length+'</span><button class="gsx" title="Close (Project › Getting-started checklist brings it back)">✕</button></h4>'+
